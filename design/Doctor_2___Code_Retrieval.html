@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retrieve Patient Note — CODEWORD Doctor Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4963e230082e85e1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#0022A8',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#000F5D',
+        'tangerine': '#FF6B1A',
+        'tangerine-soft': '#FFEDE7',
+        'success': '#0F6B46',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E4',
+        'on-success-container': '#052E1D',
+        'warning': '#8F4E00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE1C2',
+        'on-warning-container': '#331900',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'light-primary': '#0022A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DEE0FF',
+        'light-on-primary-container': '#000F5D',
+        'light-secondary': '#CC4F00',
+        'light-on-secondary': '#060606',
+        'light-secondary-container': '#FFDBCD',
+        'light-on-secondary-container': '#360F00',
+        'light-surface': '#FCFCFF',
+        'light-on-surface': '#191C1F',
+        'light-surface-container-low': '#EFF1F5',
+        'light-surface-container': '#E1E2E6',
+        'light-surface-container-high': '#DEE0FF',
+        'light-on-surface-variant': '#444654',
+        'light-outline': '#757685',
+        'light-outline-variant': '#C5C5D6',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'code': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '31px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'code-lg': ['36px', { lineHeight: '42px', letterSpacing: '2px', fontWeight: '700' }],
+        'code-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'code-md': ['15px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Shared Doctor Portal Shell Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface">
+      <div class="max-w-5xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-tangerine inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="title-md" class="font-display text-title-md text-cobalt">CODEWORD</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container">Doctor Portal</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden sm:flex flex-col items-end">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Dr. Kavitha Rao, MD</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Hyderabad General Clinic · HGC-4092</span>
+          </div>
+          <a href="../doctor-login/DoctorLogin.html" class="px-3.5 py-2 rounded border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Retrieval Workspace -->
+    <main class="flex-1 max-w-2xl w-full mx-auto px-gutter-lg py-section flex flex-col justify-center gap-gutter-xl">
+      <div class="flex flex-col gap-2">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+          Retrieve a patient note.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+          Enter the patient&#39;s CODEWORD or scan their QR code. Health details remain hidden until the patient approves your request.
+        </p>
+      </div>
+
+      <!-- Code Entry Card -->
+      <section class="p-gutter-xl rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-lg">
+        <form action="../doctor-request/DoctorRequest.html" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Enter patient CODEWORD</span>
+            <input id="code-input" type="text" value="CW-739-284" placeholder="CW-000-000" class="w-full px-5 py-4 rounded bg-light-surface text-cobalt border-2 border-light-outline-variant font-code text-code-lg tabular-nums uppercase tracking-widest focus:border-cobalt focus:ring-2 focus:ring-cobalt/20 focus:outline-none">
+          </label>
+
+          <!-- Expired / Invalid State Preview (Hidden by default) -->
+          <div id="code-error" hidden class="p-3.5 rounded bg-error-container text-on-error-container flex items-center gap-2.5" role="alert">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">This CODEWORD has expired or was revoked by the patient. Ask the patient to generate a new code.</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-1">
+            <!-- COMPONENT: button-primary -->
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-cobalt-deep">
+              <span data-design-text-token="label-lg">Look up CODEWORD</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <button type="button" id="scan-qr-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change hover:bg-light-surface-container">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+              <span data-design-text-token="label-lg">Scan QR code</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Simulated QR Scanner Panel -->
+        <div id="qr-scanner-panel" hidden class="p-gutter-lg rounded bg-cobalt text-on-cobalt flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-[28px] text-tangerine" aria-hidden="true">center_focus_strong</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Camera ready for patient QR</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-cobalt/80">Hold the patient&#39;s screen steady inside the frame.</span>
+            </div>
+          </div>
+          <button type="button" id="close-scanner" class="px-3.5 py-2 rounded border border-on-cobalt/35 font-label text-label-sm">Close</button>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Zero-disclosure lookup · Audit logged</span>
+          <button type="button" id="toggle-expired" class="font-label text-label-sm text-light-primary hover:underline">
+            Preview expired code state
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const scannerPanel = document.getElementById('qr-scanner-panel');
+    document.getElementById('scan-qr-btn').addEventListener('click', () => {
+      scannerPanel.hidden = !scannerPanel.hidden;
+    });
+    document.getElementById('close-scanner').addEventListener('click', () => {
+      scannerPanel.hidden = true;
+    });
+
+    const errBox = document.getElementById('code-error');
+    document.getElementById('toggle-expired').addEventListener('click', () => {
+      errBox.hidden = !errBox.hidden;
+    });
+  </script>
+
+
+</body></html>

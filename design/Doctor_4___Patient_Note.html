@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Note — CODEWORD Doctor Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4963e230082e85e1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#0022A8',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#000F5D',
+        'tangerine': '#FF6B1A',
+        'tangerine-soft': '#FFEDE7',
+        'success': '#0F6B46',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E4',
+        'on-success-container': '#052E1D',
+        'warning': '#8F4E00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE1C2',
+        'on-warning-container': '#331900',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'light-primary': '#0022A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DEE0FF',
+        'light-on-primary-container': '#000F5D',
+        'light-secondary': '#CC4F00',
+        'light-on-secondary': '#060606',
+        'light-secondary-container': '#FFDBCD',
+        'light-on-secondary-container': '#360F00',
+        'light-surface': '#FCFCFF',
+        'light-on-surface': '#191C1F',
+        'light-surface-container-low': '#EFF1F5',
+        'light-surface-container': '#E1E2E6',
+        'light-surface-container-high': '#DEE0FF',
+        'light-on-surface-variant': '#444654',
+        'light-outline': '#757685',
+        'light-outline-variant': '#C5C5D6',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'code': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '31px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'code-lg': ['36px', { lineHeight: '42px', letterSpacing: '2px', fontWeight: '700' }],
+        'code-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'code-md': ['15px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Shared Doctor Portal Shell Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface">
+      <div class="max-w-5xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-tangerine inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="title-md" class="font-display text-title-md text-cobalt">CODEWORD</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container">Doctor Portal</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden sm:flex flex-col items-end">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Dr. Kavitha Rao, MD</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Hyderabad General Clinic · HGC-4092</span>
+          </div>
+          <a href="../doctor-login/DoctorLogin.html" class="px-3.5 py-2 rounded border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Clinical Reading Workspace -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left 8 Columns: Patient's Original Words & Details -->
+      <section class="lg:col-span-8 flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <!-- COMPONENT: badge-success -->
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Consent approved · Unedited original words</span>
+            </span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface mt-2">
+              Patient Note
+            </h1>
+          </div>
+        </div>
+
+        <!-- Verbatim Patient Concern -->
+        <article class="p-gutter-xl rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Primary concern (patient&#39;s exact words)</span>
+          <blockquote data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface text-pretty">
+            &#34;I&#39;ve been having sharp lower abdominal pain and unusual spotting for the past 10 days, and I felt too anxious to mention it at the reception desk.&#34;
+          </blockquote>
+        </article>
+
+        <!-- Structured Patient-Entered Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <article class="p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Reported symptoms</span>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Lower abdominal pain</span>
+              <span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Unusual spotting</span>
+            </div>
+          </article>
+
+          <article class="p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-2">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">First noticed</span>
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">About 10 days ago</p>
+          </article>
+        </div>
+
+        <!-- Communication Preference / Face-to-face Note -->
+        <article class="p-gutter-lg rounded-md bg-tangerine-soft border border-light-secondary/30 flex flex-col gap-1.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-secondary-container uppercase">Note on face-to-face discussion</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-secondary-container text-pretty">
+            &#34;I get overwhelmed when asked personal questions out loud, so please read this first before examining me.&#34;
+          </p>
+        </article>
+
+        <!-- Voice Recording Playback -->
+        <section class="p-gutter-lg rounded-md bg-light-surface border border-light-outline-variant flex items-center gap-4" aria-label="Patient voice recording">
+          <button type="button" id="play-voice-btn" aria-label="Play patient voice note" class="w-12 h-12 rounded-full bg-cobalt text-on-cobalt inline-flex items-center justify-center shrink-0 hover:bg-cobalt-deep transition-colors duration-state-change">
+            <span id="play-icon" class="material-symbols-outlined text-[24px]">play_arrow</span>
+          </button>
+          <div class="flex-1 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Patient voice recording</span>
+              <span id="audio-time" data-design-text-token="code-md" class="font-code text-code-md tabular-nums text-light-on-surface-variant">00:00 / 00:24</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+              <div id="audio-progress" class="w-1/3 h-full bg-tangerine rounded-full"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right 4 Columns: Metadata & Clinical Review Action -->
+      <aside class="lg:col-span-4 p-gutter-lg rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Session Details</span>
+          <p data-design-text-token="code-md" class="font-code text-code-md text-cobalt tabular-nums">CW-739-284</p>
+        </div>
+
+        <dl class="flex flex-col gap-3 text-light-on-surface border-t border-light-outline-variant pt-4">
+          <div class="flex items-center justify-between">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Submitted</dt>
+            <dd data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Today, 10:42 AM</dd>
+          </div>
+          <div class="flex items-center justify-between">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Access expires</dt>
+            <dd data-design-text-token="code-md" class="font-code text-code-md text-warning tabular-nums">28:40</dd>
+          </div>
+          <div class="flex items-center justify-between">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Language</dt>
+            <dd data-design-text-token="label-lg" class="font-label text-label-lg">English</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-col gap-3 pt-2 border-t border-light-outline-variant">
+          <!-- COMPONENT: button-primary -->
+          <button type="button" id="review-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-cobalt-deep">
+            <span id="review-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+            <span id="review-label" data-design-text-token="label-lg">Mark as reviewed</span>
+          </button>
+
+          <a href="../doctor-retrieve/DoctorRetrieve.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container">
+            <span data-design-text-token="label-lg">Retrieve another note</span>
+          </a>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    let playing = false;
+    const playBtn = document.getElementById('play-voice-btn');
+    const playIcon = document.getElementById('play-icon');
+    const audioTime = document.getElementById('audio-time');
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playIcon.textContent = playing ? 'pause' : 'play_arrow';
+      audioTime.textContent = playing ? '00:08 / 00:24' : '00:00 / 00:24';
+    });
+
+    const revBtn = document.getElementById('review-btn');
+    const revLabel = document.getElementById('review-label');
+    revBtn.addEventListener('click', () => {
+      revBtn.classList.remove('bg-light-primary', 'hover:bg-cobalt-deep');
+      revBtn.classList.add('bg-success', 'text-on-success');
+      revLabel.textContent = 'Reviewed';
+    });
+  </script>
+
+
+</body></html>

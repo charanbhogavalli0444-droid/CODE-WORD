@@ -1,0 +1,251 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Patient account preferences without raw PII.",
+      "type": "object",
+      "properties": {
+        "authUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["patient"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "preferredLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "defaultCodeExpiryMinutes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authUserId", "role", "displayName", "preferredLanguage", "defaultCodeExpiryMinutes", "createdAt", "updatedAt"]
+    },
+    "DoctorProfile": {
+      "title": "DoctorProfile",
+      "description": "Clinician profile with admin-controlled verification status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clinicName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "staffId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-\\/]+$" },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "clinicName", "staffId", "specialty", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "HealthRequest": {
+      "title": "HealthRequest",
+      "description": "Patient private health concern note preserving original wording.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mainConcern": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "symptoms": { "type": "array" },
+        "onsetDescription": { "type": "string", "maxLength": 500 },
+        "durationDescription": { "type": "string", "maxLength": 200 },
+        "faceToFaceNote": { "type": "string", "maxLength": 2000 },
+        "additionalDetails": { "type": "string", "maxLength": 2000 },
+        "preferredLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "communicationMethod": { "type": "string", "enum": ["write", "voice", "guided"] },
+        "hasVoiceNote": { "type": "boolean" },
+        "voiceMimeType": { "type": "string", "maxLength": 80 },
+        "voiceDurationSeconds": { "type": "number" },
+        "voiceChunkCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "active", "revoked", "expired", "deleted"] },
+        "codewordDisplay": { "type": "string", "maxLength": 20 },
+        "activeTokenHash": { "type": "string", "maxLength": 80 },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "mainConcern", "symptoms", "onsetDescription", "durationDescription", "faceToFaceNote", "additionalDetails", "preferredLanguage", "communicationMethod", "hasVoiceNote", "voiceMimeType", "voiceDurationSeconds", "voiceChunkCount", "status", "codewordDisplay", "activeTokenHash", "createdAt", "updatedAt"]
+    },
+    "VoiceChunk": {
+      "title": "VoiceChunk",
+      "description": "Chunked private voice recording audio payload strictly gated by parent ownership or active doctor grant.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chunkIndex": { "type": "integer" },
+        "totalChunks": { "type": "integer" },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "dataBase64": { "type": "string", "minLength": 1, "maxLength": 150000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "requestId", "chunkIndex", "totalChunks", "mimeType", "dataBase64", "createdAt"]
+    },
+    "AccessCode": {
+      "title": "AccessCode",
+      "description": "Hashed cryptographic access token pointer keyed by SHA-256 hex digest. Never stores raw tokens or health content.",
+      "type": "object",
+      "properties": {
+        "tokenHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "codewordDisplay": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^CW-[A-Z0-9]{3}-[A-Z0-9]{3}$" },
+        "hasVoiceNote": { "type": "boolean" },
+        "voiceDurationSeconds": { "type": "number" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tokenHash", "requestId", "patientId", "codewordDisplay", "hasVoiceNote", "voiceDurationSeconds", "expiresAt", "createdAt"]
+    },
+    "CodeLookup": {
+      "title": "CodeLookup",
+      "description": "Hashed human CODEWORD lookup mapping to tokenHash without permitting enumeration.",
+      "type": "object",
+      "properties": {
+        "lookupHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "tokenHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "codewordDisplay": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^CW-[A-Z0-9]{3}-[A-Z0-9]{3}$" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lookupHash", "tokenHash", "requestId", "patientId", "codewordDisplay", "expiresAt", "createdAt"]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Doctor request for explicit patient consent before viewing any health note.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clinicName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "staffId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "codewordDisplay": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "tokenHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+        "hasVoiceNote": { "type": "boolean" },
+        "voiceDurationSeconds": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined", "expired", "revoked", "ended"] },
+        "reviewed": { "type": "boolean" },
+        "issueReported": { "type": "string", "maxLength": 500 },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "respondedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "patientId", "doctorId", "doctorName", "clinicName", "staffId", "codewordDisplay", "tokenHash", "hasVoiceNote", "voiceDurationSeconds", "status", "reviewed", "issueReported", "requestedAt", "expiresAt", "updatedAt"]
+    },
+    "RequestGrant": {
+      "title": "RequestGrant",
+      "description": "Synchronous consent enforcement record keyed by requestId_doctorId.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accessRequestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "patientId", "doctorId", "accessRequestId", "active", "expiresAt", "approvedAt", "updatedAt"]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Explicit patient consent audit record.",
+      "type": "object",
+      "properties": {
+        "accessRequestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clinicName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "consentMethod": { "type": "string", "enum": ["in_app_explicit", "clinic_assisted_patient_verified"] },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "revokedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accessRequestId", "requestId", "patientId", "doctorId", "doctorName", "clinicName", "consentMethod", "approvedAt"]
+    },
+    "AccessLog": {
+      "title": "AccessLog",
+      "description": "Minimal immutable audit event log with zero health content.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["patient", "doctor", "admin"] },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "action": {
+          "type": "string",
+          "enum": [
+            "note_created",
+            "code_generated",
+            "code_regenerated",
+            "code_lookup",
+            "access_requested",
+            "consent_approved",
+            "consent_declined",
+            "note_viewed",
+            "voice_played",
+            "note_reviewed",
+            "access_ended",
+            "access_revoked",
+            "issue_reported",
+            "note_deleted",
+            "doctor_approved",
+            "doctor_rejected",
+            "doctor_suspended"
+          ]
+        },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorRole", "requestId", "patientId", "action", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Patient profile and preferences isolated to owner."
+    },
+    "/doctor_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/DoctorProfile" },
+      "description": "Doctor credentials and admin-controlled approval status."
+    },
+    "/health_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/HealthRequest" },
+      "description": "Private patient health note locked behind ownership or active RequestGrant."
+    },
+    "/health_requests/{requestId}/voice_chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/VoiceChunk" },
+      "description": "Chunked private voice recording protected by parent ownership or active RequestGrant."
+    },
+    "/access_codes/{tokenHash}": {
+      "schema": { "$ref": "#/entities/AccessCode" },
+      "description": "SHA-256 hashed access tokens. Zero listing for non-owners."
+    },
+    "/code_lookups/{lookupHash}": {
+      "schema": { "$ref": "#/entities/CodeLookup" },
+      "description": "SHA-256 hashed human CODEWORD lookup pointers. Listing completely disabled."
+    },
+    "/access_requests/{accessRequestId}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "Doctor permission requests awaiting explicit patient consent."
+    },
+    "/request_grants/{grantId}": {
+      "schema": { "$ref": "#/entities/RequestGrant" },
+      "description": "Unique grant record per explicit consent approval enforcing revocable doctor access."
+    },
+    "/active_doctor_grants/{pointerId}": {
+      "schema": { "$ref": "#/entities/RequestGrant" },
+      "description": "Per-pair active grant pointer keyed by requestId_doctorId pointing to the latest unique RequestGrant."
+    },
+    "/consent_records/{consentId}": {
+      "schema": { "$ref": "#/entities/ConsentRecord" },
+      "description": "Explicit patient consent records."
+    },
+    "/access_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AccessLog" },
+      "description": "Append-only minimal audit logs containing zero health content."
+    }
+  }
+}

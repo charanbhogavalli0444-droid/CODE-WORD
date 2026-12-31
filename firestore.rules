@@ -1,0 +1,804 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------
+    // GLOBAL SAFETY NET (Default Deny)
+    // ---------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // PRIMITIVE HELPERS
+    // ---------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidHash(hash) {
+      return hash is string && hash.size() == 64 && hash.matches('^[a-f0-9]{64}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'charanbhogavalli04116@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isApprovedDoctor() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/doctor_profiles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/doctor_profiles/$(request.auth.uid)).data.verificationStatus == 'approved';
+    }
+
+    // Enforces active, unrevoked, unexpired consent via both the per-pair active pointer
+    // AND the unique RequestGrant created for that specific approval.
+    function hasActiveDoctorGrant(requestId) {
+      let pointerId = requestId + '_' + request.auth.uid;
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/active_doctor_grants/$(pointerId)) &&
+        get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.active == true &&
+        get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.doctorId == request.auth.uid &&
+        get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.revokedAt == null &&
+        get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.expiresAt > request.time &&
+        exists(/databases/$(database)/documents/request_grants/$(get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.grantId)) &&
+        get(/databases/$(database)/documents/request_grants/$(get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.grantId)).data.active == true &&
+        get(/databases/$(database)/documents/request_grants/$(get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.grantId)).data.doctorId == request.auth.uid &&
+        get(/databases/$(database)/documents/request_grants/$(get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.grantId)).data.revokedAt == null &&
+        get(/databases/$(database)/documents/request_grants/$(get(/databases/$(database)/documents/active_doctor_grants/$(pointerId)).data.grantId)).data.expiresAt > request.time;
+    }
+
+    function isHealthRequestOwner(requestId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/health_requests/$(requestId)) &&
+        get(/databases/$(database)/documents/health_requests/$(requestId)).data.patientId == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------
+    // VALIDATION BLUEPRINTS (No resource/diff usage inside!)
+    // ---------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.authUserId is string && data.authUserId.size() <= 128 && data.authUserId == request.auth.uid &&
+        data.role == 'patient' &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 40 &&
+        data.defaultCodeExpiryMinutes is int && data.defaultCodeExpiryMinutes >= 5 && data.defaultCodeExpiryMinutes <= 1440 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDoctorProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_-]+$') &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.clinicName is string && data.clinicName.size() >= 1 && data.clinicName.size() <= 160 &&
+        data.staffId is string && data.staffId.size() >= 2 && data.staffId.size() <= 40 && data.staffId.matches('^[a-zA-Z0-9_/-]+$') &&
+        data.specialty is string && data.specialty.size() <= 100 &&
+        data.verificationStatus in ['pending', 'approved', 'rejected', 'suspended'] &&
+        (data.approvedBy == null || (data.approvedBy is string && data.approvedBy.size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSymptomAt(listVal, idx) {
+      return listVal.size() <= idx || (
+        listVal[idx] is string &&
+        listVal[idx].size() >= 1 &&
+        listVal[idx].size() <= 100
+      );
+    }
+
+    // Total array guarding across all 20 permitted symptom entries.
+    function isValidSymptomList(listVal) {
+      return listVal is list &&
+        listVal.size() <= 20 &&
+        isValidSymptomAt(listVal, 0) &&
+        isValidSymptomAt(listVal, 1) &&
+        isValidSymptomAt(listVal, 2) &&
+        isValidSymptomAt(listVal, 3) &&
+        isValidSymptomAt(listVal, 4) &&
+        isValidSymptomAt(listVal, 5) &&
+        isValidSymptomAt(listVal, 6) &&
+        isValidSymptomAt(listVal, 7) &&
+        isValidSymptomAt(listVal, 8) &&
+        isValidSymptomAt(listVal, 9) &&
+        isValidSymptomAt(listVal, 10) &&
+        isValidSymptomAt(listVal, 11) &&
+        isValidSymptomAt(listVal, 12) &&
+        isValidSymptomAt(listVal, 13) &&
+        isValidSymptomAt(listVal, 14) &&
+        isValidSymptomAt(listVal, 15) &&
+        isValidSymptomAt(listVal, 16) &&
+        isValidSymptomAt(listVal, 17) &&
+        isValidSymptomAt(listVal, 18) &&
+        isValidSymptomAt(listVal, 19);
+    }
+
+    function isValidHealthRequest(data) {
+      return data.patientId is string && data.patientId.size() <= 128 && data.patientId == request.auth.uid &&
+        data.mainConcern is string && data.mainConcern.size() >= 1 && data.mainConcern.size() <= 4000 &&
+        isValidSymptomList(data.symptoms) &&
+        data.onsetDescription is string && data.onsetDescription.size() <= 500 &&
+        data.durationDescription is string && data.durationDescription.size() <= 200 &&
+        data.faceToFaceNote is string && data.faceToFaceNote.size() <= 2000 &&
+        data.additionalDetails is string && data.additionalDetails.size() <= 2000 &&
+        data.preferredLanguage is string && data.preferredLanguage.size() >= 1 && data.preferredLanguage.size() <= 40 &&
+        data.communicationMethod in ['write', 'voice', 'guided'] &&
+        data.hasVoiceNote is bool &&
+        data.voiceMimeType is string && data.voiceMimeType.size() <= 80 &&
+        data.voiceDurationSeconds is number && data.voiceDurationSeconds >= 0 && data.voiceDurationSeconds <= 120 &&
+        data.voiceChunkCount is int && data.voiceChunkCount >= 0 && data.voiceChunkCount <= 12 &&
+        data.status in ['draft', 'active', 'revoked', 'expired', 'deleted'] &&
+        data.codewordDisplay is string && data.codewordDisplay.size() <= 20 &&
+        data.activeTokenHash is string && data.activeTokenHash.size() <= 80 &&
+        (data.expiresAt == null || data.expiresAt is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVoiceChunk(data, requestId) {
+      return data.patientId is string && data.patientId.size() <= 128 && data.patientId == request.auth.uid &&
+        data.requestId is string && data.requestId == requestId &&
+        data.chunkIndex is int && data.chunkIndex >= 0 && data.chunkIndex <= 11 &&
+        data.totalChunks is int && data.totalChunks >= 1 && data.totalChunks <= 12 &&
+        data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80 &&
+        data.dataBase64 is string && data.dataBase64.size() >= 1 && data.dataBase64.size() <= 150000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAccessCode(data, tokenHash) {
+      return data.tokenHash is string && data.tokenHash == tokenHash && isValidHash(data.tokenHash) &&
+        data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && data.patientId.size() <= 128 && data.patientId == request.auth.uid &&
+        data.codewordDisplay is string && data.codewordDisplay.size() == 10 && data.codewordDisplay.matches('^CW-[A-Z0-9]{3}-[A-Z0-9]{3}$') &&
+        data.hasVoiceNote is bool &&
+        data.voiceDurationSeconds is number && data.voiceDurationSeconds >= 0 && data.voiceDurationSeconds <= 120 &&
+        data.expiresAt is timestamp &&
+        (data.revokedAt == null || data.revokedAt is timestamp) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCodeLookup(data, lookupHash) {
+      return data.lookupHash is string && data.lookupHash == lookupHash && isValidHash(data.lookupHash) &&
+        data.tokenHash is string && isValidHash(data.tokenHash) &&
+        data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && data.patientId.size() <= 128 && data.patientId == request.auth.uid &&
+        data.codewordDisplay is string && data.codewordDisplay.size() == 10 && data.codewordDisplay.matches('^CW-[A-Z0-9]{3}-[A-Z0-9]{3}$') &&
+        data.expiresAt is timestamp &&
+        (data.revokedAt == null || data.revokedAt is timestamp) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAccessRequest(data) {
+      return data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && isValidId(data.patientId) &&
+        data.doctorId is string && isValidId(data.doctorId) &&
+        data.doctorName is string && data.doctorName.size() >= 1 && data.doctorName.size() <= 120 &&
+        data.clinicName is string && data.clinicName.size() >= 1 && data.clinicName.size() <= 160 &&
+        data.staffId is string && data.staffId.size() >= 2 && data.staffId.size() <= 40 &&
+        data.codewordDisplay is string && data.codewordDisplay.size() == 10 &&
+        data.tokenHash is string && isValidHash(data.tokenHash) &&
+        data.hasVoiceNote is bool &&
+        data.voiceDurationSeconds is number && data.voiceDurationSeconds >= 0 && data.voiceDurationSeconds <= 120 &&
+        data.status in ['pending', 'approved', 'declined', 'expired', 'revoked', 'ended'] &&
+        data.reviewed is bool &&
+        data.issueReported is string && data.issueReported.size() <= 500 &&
+        data.requestedAt is timestamp &&
+        (data.respondedAt == null || data.respondedAt is timestamp) &&
+        data.expiresAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRequestGrant(data) {
+      return data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && isValidId(data.patientId) &&
+        data.doctorId is string && isValidId(data.doctorId) &&
+        data.accessRequestId is string && isValidId(data.accessRequestId) &&
+        data.active is bool &&
+        data.expiresAt is timestamp &&
+        data.approvedAt is timestamp &&
+        (data.revokedAt == null || data.revokedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActiveDoctorGrant(data, pointerId) {
+      return data.grantId is string && isValidId(data.grantId) &&
+        data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && isValidId(data.patientId) &&
+        data.doctorId is string && isValidId(data.doctorId) &&
+        pointerId == data.requestId + '_' + data.doctorId &&
+        data.accessRequestId is string && isValidId(data.accessRequestId) &&
+        data.active is bool &&
+        data.expiresAt is timestamp &&
+        data.approvedAt is timestamp &&
+        (data.revokedAt == null || data.revokedAt is timestamp) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConsentRecord(data) {
+      return data.accessRequestId is string && isValidId(data.accessRequestId) &&
+        data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && data.patientId == request.auth.uid &&
+        data.doctorId is string && isValidId(data.doctorId) &&
+        data.doctorName is string && data.doctorName.size() >= 1 && data.doctorName.size() <= 120 &&
+        data.clinicName is string && data.clinicName.size() >= 1 && data.clinicName.size() <= 160 &&
+        data.consentMethod in ['in_app_explicit', 'clinic_assisted_patient_verified'] &&
+        data.approvedAt is timestamp &&
+        (data.revokedAt == null || data.revokedAt is timestamp);
+    }
+
+    function isValidAccessLog(data) {
+      return data.actorId is string && data.actorId.size() <= 128 && data.actorId == request.auth.uid &&
+        data.actorRole in ['patient', 'doctor', 'admin'] &&
+        data.requestId is string && isValidId(data.requestId) &&
+        data.patientId is string && data.patientId.size() <= 128 &&
+        data.action in [
+          'note_created',
+          'code_generated',
+          'code_regenerated',
+          'code_lookup',
+          'access_requested',
+          'consent_approved',
+          'consent_declined',
+          'note_viewed',
+          'voice_played',
+          'note_reviewed',
+          'access_ended',
+          'access_revoked',
+          'issue_reported',
+          'note_deleted',
+          'doctor_approved',
+          'doctor_rejected',
+          'doctor_suspended'
+        ] &&
+        data.timestamp is timestamp &&
+        data.timestamp == request.time;
+    }
+
+    function isValidPendingApproval(accessRequestId, requestId, doctorId, patientId) {
+      return exists(/databases/$(database)/documents/access_requests/$(accessRequestId)) &&
+        get(/databases/$(database)/documents/access_requests/$(accessRequestId)).data.status == 'pending' &&
+        get(/databases/$(database)/documents/access_requests/$(accessRequestId)).data.expiresAt > request.time &&
+        get(/databases/$(database)/documents/access_requests/$(accessRequestId)).data.patientId == patientId &&
+        get(/databases/$(database)/documents/access_requests/$(accessRequestId)).data.requestId == requestId &&
+        get(/databases/$(database)/documents/access_requests/$(accessRequestId)).data.doctorId == doctorId &&
+        getAfter(/databases/$(database)/documents/access_requests/$(accessRequestId)).data.status == 'approved';
+    }
+
+    // ---------------------------------------------------------
+    // 1. /admins/{userId} — Read-only admin sentinel
+    // ---------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      allow list, create, update, delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 2. /users/{userId} — Patient profile (no PII)
+    // ---------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll(['authUserId', 'role', 'displayName', 'preferredLanguage', 'defaultCodeExpiryMinutes', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['authUserId', 'role', 'displayName', 'preferredLanguage', 'defaultCodeExpiryMinutes', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().authUserId == existing().authUserId &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'defaultCodeExpiryMinutes', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // ---------------------------------------------------------
+    // 3. /doctor_profiles/{userId} — Admin-controlled verification
+    // ---------------------------------------------------------
+    match /doctor_profiles/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(userId) && isOwner(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'clinicName', 'staffId', 'specialty', 'verificationStatus', 'approvedBy', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'clinicName', 'staffId', 'specialty', 'verificationStatus', 'approvedBy', 'createdAt', 'updatedAt']) &&
+        isValidDoctorProfile(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().verificationStatus == 'pending' &&
+        incoming().approvedBy == null &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidDoctorProfile(incoming()) && (
+        (
+          isAdmin() &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'approvedBy', 'updatedAt'])
+        ) || (
+          isOwner(userId) &&
+          incoming().userId == existing().userId &&
+          incoming().verificationStatus == existing().verificationStatus &&
+          incoming().approvedBy == existing().approvedBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'clinicName', 'staffId', 'specialty', 'updatedAt'])
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // 4. /health_requests/{requestId} — Private patient notes
+    // ---------------------------------------------------------
+    match /health_requests/{requestId} {
+      // Strictly disallow probing non-existent IDs.
+      allow get: if isVerifiedUser() && isValidId(requestId) && resource != null && (
+        existing().patientId == request.auth.uid ||
+        hasActiveDoctorGrant(requestId)
+      );
+      allow list: if isVerifiedUser() && existing().patientId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidId(requestId) &&
+        incoming().keys().hasAll([
+          'patientId', 'mainConcern', 'symptoms', 'onsetDescription', 'durationDescription',
+          'faceToFaceNote', 'additionalDetails', 'preferredLanguage', 'communicationMethod',
+          'hasVoiceNote', 'voiceMimeType', 'voiceDurationSeconds', 'voiceChunkCount',
+          'status', 'codewordDisplay', 'activeTokenHash', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'patientId', 'mainConcern', 'symptoms', 'onsetDescription', 'durationDescription',
+          'faceToFaceNote', 'additionalDetails', 'preferredLanguage', 'communicationMethod',
+          'hasVoiceNote', 'voiceMimeType', 'voiceDurationSeconds', 'voiceChunkCount',
+          'status', 'codewordDisplay', 'activeTokenHash', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidHealthRequest(incoming()) &&
+        incoming().status == 'draft' &&
+        incoming().codewordDisplay == '' &&
+        incoming().activeTokenHash == '' &&
+        incoming().expiresAt == null &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(requestId) &&
+        isValidHealthRequest(incoming()) &&
+        existing().patientId == request.auth.uid &&
+        existing().status != 'deleted' &&
+        incoming().patientId == existing().patientId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'mainConcern', 'symptoms', 'onsetDescription', 'durationDescription',
+          'faceToFaceNote', 'additionalDetails', 'preferredLanguage', 'communicationMethod',
+          'hasVoiceNote', 'voiceMimeType', 'voiceDurationSeconds', 'voiceChunkCount',
+          'status', 'codewordDisplay', 'activeTokenHash', 'expiresAt', 'updatedAt'
+        ]) &&
+        // Activation requires an atomic, non-revoked, unexpired access_code bound to this request.
+        (
+          incoming().status != 'active' || (
+            isValidHash(incoming().activeTokenHash) &&
+            incoming().expiresAt is timestamp &&
+            incoming().expiresAt > request.time &&
+            existsAfter(/databases/$(database)/documents/access_codes/$(incoming().activeTokenHash)) &&
+            getAfter(/databases/$(database)/documents/access_codes/$(incoming().activeTokenHash)).data.requestId == requestId &&
+            getAfter(/databases/$(database)/documents/access_codes/$(incoming().activeTokenHash)).data.patientId == request.auth.uid &&
+            getAfter(/databases/$(database)/documents/access_codes/$(incoming().activeTokenHash)).data.revokedAt == null &&
+            getAfter(/databases/$(database)/documents/access_codes/$(incoming().activeTokenHash)).data.expiresAt > request.time
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(requestId) && existing().patientId == request.auth.uid;
+
+      // Chunked private voice recordings (Master Gate)
+      match /voice_chunks/{chunkId} {
+        allow get: if isVerifiedUser() && isValidId(requestId) && isValidId(chunkId) && (
+          isHealthRequestOwner(requestId) ||
+          hasActiveDoctorGrant(requestId)
+        );
+        allow list: if isVerifiedUser() && isValidId(requestId) && (
+          isHealthRequestOwner(requestId) ||
+          hasActiveDoctorGrant(requestId)
+        );
+        allow create: if isVerifiedUser() && isValidId(requestId) && isValidId(chunkId) &&
+          incoming().keys().hasAll(['patientId', 'requestId', 'chunkIndex', 'totalChunks', 'mimeType', 'dataBase64', 'createdAt']) &&
+          incoming().keys().hasOnly(['patientId', 'requestId', 'chunkIndex', 'totalChunks', 'mimeType', 'dataBase64', 'createdAt']) &&
+          isValidVoiceChunk(incoming(), requestId) &&
+          incoming().createdAt == request.time &&
+          isHealthRequestOwner(requestId);
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(requestId) && isValidId(chunkId) && isHealthRequestOwner(requestId);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 5. /access_codes/{tokenHash} — SHA-256 hashed access tokens
+    // ---------------------------------------------------------
+    match /access_codes/{tokenHash} {
+      // SHA-256 256-bit key; allow approved doctor lookup to cleanly observe non-existent tokens.
+      allow get: if isVerifiedUser() && isValidHash(tokenHash) && (
+        resource == null ||
+        existing().patientId == request.auth.uid ||
+        isApprovedDoctor()
+      );
+      allow list: if isVerifiedUser() && existing().patientId == request.auth.uid;
+      allow create: if isVerifiedUser() && isValidHash(tokenHash) &&
+        incoming().keys().hasAll(['tokenHash', 'requestId', 'patientId', 'codewordDisplay', 'hasVoiceNote', 'voiceDurationSeconds', 'expiresAt', 'revokedAt', 'createdAt']) &&
+        incoming().keys().hasOnly(['tokenHash', 'requestId', 'patientId', 'codewordDisplay', 'hasVoiceNote', 'voiceDurationSeconds', 'expiresAt', 'revokedAt', 'createdAt']) &&
+        isValidAccessCode(incoming(), tokenHash) &&
+        incoming().revokedAt == null &&
+        incoming().createdAt == request.time &&
+        incoming().expiresAt > request.time &&
+        isHealthRequestOwner(incoming().requestId);
+      allow update: if isVerifiedUser() && isValidHash(tokenHash) &&
+        isValidAccessCode(incoming(), tokenHash) &&
+        existing().patientId == request.auth.uid &&
+        incoming().tokenHash == existing().tokenHash &&
+        incoming().requestId == existing().requestId &&
+        incoming().patientId == existing().patientId &&
+        incoming().codewordDisplay == existing().codewordDisplay &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().revokedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['revokedAt']);
+      allow delete: if isVerifiedUser() && isValidHash(tokenHash) && existing().patientId == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------
+    // 6. /code_lookups/{lookupHash} — Manual code lookup pointers
+    // ---------------------------------------------------------
+    match /code_lookups/{lookupHash} {
+      allow get: if isVerifiedUser() && isValidHash(lookupHash) && (
+        resource == null ||
+        existing().patientId == request.auth.uid ||
+        isApprovedDoctor()
+      );
+      allow list: if false;
+      allow create: if isVerifiedUser() && isValidHash(lookupHash) &&
+        incoming().keys().hasAll(['lookupHash', 'tokenHash', 'requestId', 'patientId', 'codewordDisplay', 'expiresAt', 'revokedAt', 'createdAt']) &&
+        incoming().keys().hasOnly(['lookupHash', 'tokenHash', 'requestId', 'patientId', 'codewordDisplay', 'expiresAt', 'revokedAt', 'createdAt']) &&
+        isValidCodeLookup(incoming(), lookupHash) &&
+        incoming().revokedAt == null &&
+        incoming().createdAt == request.time &&
+        incoming().expiresAt > request.time &&
+        isHealthRequestOwner(incoming().requestId);
+      allow update: if isVerifiedUser() && isValidHash(lookupHash) &&
+        isValidCodeLookup(incoming(), lookupHash) &&
+        existing().patientId == request.auth.uid &&
+        incoming().lookupHash == existing().lookupHash &&
+        incoming().tokenHash == existing().tokenHash &&
+        incoming().requestId == existing().requestId &&
+        incoming().patientId == existing().patientId &&
+        incoming().codewordDisplay == existing().codewordDisplay &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().revokedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['revokedAt']);
+      allow delete: if isVerifiedUser() && isValidHash(lookupHash) && existing().patientId == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------
+    // 7. /access_requests/{accessRequestId} — Consent requests
+    // ---------------------------------------------------------
+    match /access_requests/{accessRequestId} {
+      allow get: if isVerifiedUser() && isValidId(accessRequestId) && resource != null && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow list: if isVerifiedUser() && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow create: if isVerifiedUser() && isValidId(accessRequestId) &&
+        incoming().keys().hasAll([
+          'requestId', 'patientId', 'doctorId', 'doctorName', 'clinicName', 'staffId',
+          'codewordDisplay', 'tokenHash', 'hasVoiceNote', 'voiceDurationSeconds',
+          'status', 'reviewed', 'issueReported', 'requestedAt', 'respondedAt', 'expiresAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'requestId', 'patientId', 'doctorId', 'doctorName', 'clinicName', 'staffId',
+          'codewordDisplay', 'tokenHash', 'hasVoiceNote', 'voiceDurationSeconds',
+          'status', 'reviewed', 'issueReported', 'requestedAt', 'respondedAt', 'expiresAt', 'updatedAt'
+        ]) &&
+        isValidAccessRequest(incoming()) &&
+        incoming().doctorId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().reviewed == false &&
+        incoming().issueReported == '' &&
+        incoming().respondedAt == null &&
+        incoming().requestedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().expiresAt > request.time &&
+        isApprovedDoctor() &&
+        exists(/databases/$(database)/documents/access_codes/$(incoming().tokenHash)) &&
+        get(/databases/$(database)/documents/access_codes/$(incoming().tokenHash)).data.requestId == incoming().requestId &&
+        get(/databases/$(database)/documents/access_codes/$(incoming().tokenHash)).data.patientId == incoming().patientId &&
+        get(/databases/$(database)/documents/access_codes/$(incoming().tokenHash)).data.revokedAt == null &&
+        get(/databases/$(database)/documents/access_codes/$(incoming().tokenHash)).data.expiresAt > request.time &&
+        get(/databases/$(database)/documents/doctor_profiles/$(request.auth.uid)).data.displayName == incoming().doctorName &&
+        get(/databases/$(database)/documents/doctor_profiles/$(request.auth.uid)).data.clinicName == incoming().clinicName &&
+        get(/databases/$(database)/documents/doctor_profiles/$(request.auth.uid)).data.staffId == incoming().staffId;
+
+      allow update: if isVerifiedUser() && isValidId(accessRequestId) &&
+        isValidAccessRequest(incoming()) &&
+        incoming().requestId == existing().requestId &&
+        incoming().patientId == existing().patientId &&
+        incoming().doctorId == existing().doctorId &&
+        incoming().doctorName == existing().doctorName &&
+        incoming().clinicName == existing().clinicName &&
+        incoming().staffId == existing().staffId &&
+        incoming().codewordDisplay == existing().codewordDisplay &&
+        incoming().tokenHash == existing().tokenHash &&
+        incoming().requestedAt == existing().requestedAt &&
+        incoming().updatedAt == request.time && (
+          // Patient approves a pending, unexpired request whose access_code is still valid
+          (
+            existing().patientId == request.auth.uid &&
+            existing().status == 'pending' &&
+            existing().expiresAt > request.time &&
+            incoming().status == 'approved' &&
+            incoming().respondedAt == request.time &&
+            incoming().expiresAt > request.time &&
+            exists(/databases/$(database)/documents/access_codes/$(existing().tokenHash)) &&
+            get(/databases/$(database)/documents/access_codes/$(existing().tokenHash)).data.revokedAt == null &&
+            get(/databases/$(database)/documents/access_codes/$(existing().tokenHash)).data.expiresAt > request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'respondedAt', 'expiresAt', 'updatedAt'])
+          ) ||
+          // Patient declines a pending request
+          (
+            existing().patientId == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status == 'declined' &&
+            incoming().respondedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'respondedAt', 'updatedAt'])
+          ) ||
+          // Patient marks an expired pending request as expired
+          (
+            existing().patientId == request.auth.uid &&
+            existing().status == 'pending' &&
+            existing().expiresAt <= request.time &&
+            incoming().status == 'expired' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Patient revokes a pending or approved request (explicit revoke, code regen, or note delete)
+          (
+            existing().patientId == request.auth.uid &&
+            existing().status in ['pending', 'approved'] &&
+            incoming().status == 'revoked' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Doctor marks as reviewed, reports issue (only before expiry), or ends own access
+          (
+            existing().doctorId == request.auth.uid &&
+            existing().status == 'approved' &&
+            incoming().status in ['approved', 'ended'] &&
+            (incoming().status == 'ended' || existing().expiresAt > request.time) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewed', 'issueReported', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 8. /request_grants/{grantId} — Unique grant per approval
+    // ---------------------------------------------------------
+    match /request_grants/{grantId} {
+      allow get: if isVerifiedUser() && isValidId(grantId) && resource != null && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow list: if isVerifiedUser() && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow create: if isVerifiedUser() && isValidId(grantId) &&
+        incoming().keys().hasAll(['requestId', 'patientId', 'doctorId', 'accessRequestId', 'active', 'expiresAt', 'approvedAt', 'revokedAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['requestId', 'patientId', 'doctorId', 'accessRequestId', 'active', 'expiresAt', 'approvedAt', 'revokedAt', 'updatedAt']) &&
+        isValidRequestGrant(incoming()) &&
+        incoming().patientId == request.auth.uid &&
+        incoming().active == true &&
+        incoming().revokedAt == null &&
+        incoming().approvedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().expiresAt > request.time &&
+        isHealthRequestOwner(incoming().requestId) &&
+        isValidPendingApproval(incoming().accessRequestId, incoming().requestId, incoming().doctorId, request.auth.uid);
+      allow update: if isVerifiedUser() && isValidId(grantId) &&
+        isValidRequestGrant(incoming()) &&
+        existing().active == true &&
+        incoming().requestId == existing().requestId &&
+        incoming().patientId == existing().patientId &&
+        incoming().doctorId == existing().doctorId &&
+        incoming().accessRequestId == existing().accessRequestId &&
+        incoming().approvedAt == existing().approvedAt &&
+        incoming().expiresAt == existing().expiresAt &&
+        incoming().active == false &&
+        incoming().revokedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['active', 'revokedAt', 'updatedAt']) &&
+        (existing().patientId == request.auth.uid || existing().doctorId == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 8b. /active_doctor_grants/{pointerId} — Per-pair active pointer
+    // ---------------------------------------------------------
+    match /active_doctor_grants/{pointerId} {
+      allow get: if isVerifiedUser() && isValidId(pointerId) && resource != null && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow list: if isVerifiedUser() && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow create: if isVerifiedUser() && isValidId(pointerId) &&
+        incoming().keys().hasAll(['grantId', 'requestId', 'patientId', 'doctorId', 'accessRequestId', 'active', 'expiresAt', 'approvedAt', 'revokedAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['grantId', 'requestId', 'patientId', 'doctorId', 'accessRequestId', 'active', 'expiresAt', 'approvedAt', 'revokedAt', 'updatedAt']) &&
+        isValidActiveDoctorGrant(incoming(), pointerId) &&
+        incoming().patientId == request.auth.uid &&
+        incoming().active == true &&
+        incoming().revokedAt == null &&
+        incoming().approvedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().expiresAt > request.time &&
+        isHealthRequestOwner(incoming().requestId) &&
+        isValidPendingApproval(incoming().accessRequestId, incoming().requestId, incoming().doctorId, request.auth.uid) &&
+        existsAfter(/databases/$(database)/documents/request_grants/$(incoming().grantId)) &&
+        getAfter(/databases/$(database)/documents/request_grants/$(incoming().grantId)).data.active == true;
+      allow update: if isVerifiedUser() && isValidId(pointerId) &&
+        isValidActiveDoctorGrant(incoming(), pointerId) && (
+          // Revoke or end an active grant pointer
+          (
+            existing().active == true &&
+            incoming().grantId == existing().grantId &&
+            incoming().requestId == existing().requestId &&
+            incoming().patientId == existing().patientId &&
+            incoming().doctorId == existing().doctorId &&
+            incoming().accessRequestId == existing().accessRequestId &&
+            incoming().approvedAt == existing().approvedAt &&
+            incoming().expiresAt == existing().expiresAt &&
+            incoming().active == false &&
+            incoming().revokedAt == request.time &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['active', 'revokedAt', 'updatedAt']) &&
+            (existing().patientId == request.auth.uid || existing().doctorId == request.auth.uid)
+          ) ||
+          // Re-grant access for a NEW approved request from the same doctor (only after prior grant ended/revoked/expired)
+          (
+            existing().patientId == request.auth.uid &&
+            (existing().active == false || existing().revokedAt != null || existing().expiresAt <= request.time) &&
+            incoming().requestId == existing().requestId &&
+            incoming().patientId == existing().patientId &&
+            incoming().doctorId == existing().doctorId &&
+            incoming().grantId != existing().grantId &&
+            incoming().active == true &&
+            incoming().revokedAt == null &&
+            incoming().approvedAt == request.time &&
+            incoming().updatedAt == request.time &&
+            incoming().expiresAt > request.time &&
+            isValidPendingApproval(incoming().accessRequestId, incoming().requestId, incoming().doctorId, request.auth.uid) &&
+            existsAfter(/databases/$(database)/documents/request_grants/$(incoming().grantId)) &&
+            getAfter(/databases/$(database)/documents/request_grants/$(incoming().grantId)).data.active == true
+          )
+        );
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 9. /consent_records/{consentId} — Explicit consent ledger
+    // ---------------------------------------------------------
+    match /consent_records/{consentId} {
+      allow get: if isVerifiedUser() && isValidId(consentId) && resource != null && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow list: if isVerifiedUser() && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorId == request.auth.uid
+      );
+      allow create: if isVerifiedUser() && isValidId(consentId) &&
+        incoming().keys().hasAll(['accessRequestId', 'requestId', 'patientId', 'doctorId', 'doctorName', 'clinicName', 'consentMethod', 'approvedAt', 'revokedAt']) &&
+        incoming().keys().hasOnly(['accessRequestId', 'requestId', 'patientId', 'doctorId', 'doctorName', 'clinicName', 'consentMethod', 'approvedAt', 'revokedAt']) &&
+        isValidConsentRecord(incoming()) &&
+        incoming().approvedAt == request.time &&
+        incoming().revokedAt == null &&
+        isHealthRequestOwner(incoming().requestId) &&
+        isValidPendingApproval(incoming().accessRequestId, incoming().requestId, incoming().doctorId, request.auth.uid);
+      allow update: if isVerifiedUser() && isValidId(consentId) &&
+        isValidConsentRecord(incoming()) &&
+        existing().patientId == request.auth.uid &&
+        incoming().accessRequestId == existing().accessRequestId &&
+        incoming().requestId == existing().requestId &&
+        incoming().patientId == existing().patientId &&
+        incoming().doctorId == existing().doctorId &&
+        incoming().doctorName == existing().doctorName &&
+        incoming().clinicName == existing().clinicName &&
+        incoming().consentMethod == existing().consentMethod &&
+        incoming().approvedAt == existing().approvedAt &&
+        incoming().revokedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['revokedAt']);
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 10. /access_logs/{logId} — Immutable minimal audit logs
+    // ---------------------------------------------------------
+    match /access_logs/{logId} {
+      allow get: if isVerifiedUser() && isValidId(logId) && resource != null && (
+        existing().patientId == request.auth.uid ||
+        existing().actorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isVerifiedUser() && (
+        existing().patientId == request.auth.uid ||
+        existing().actorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(logId) &&
+        incoming().keys().hasAll(['actorId', 'actorRole', 'requestId', 'patientId', 'action', 'timestamp']) &&
+        incoming().keys().hasOnly(['actorId', 'actorRole', 'requestId', 'patientId', 'action', 'timestamp']) &&
+        isValidAccessLog(incoming()) &&
+        (
+          (
+            incoming().actorRole == 'patient' &&
+            incoming().patientId == request.auth.uid &&
+            incoming().action in [
+              'note_created',
+              'code_generated',
+              'code_regenerated',
+              'consent_approved',
+              'consent_declined',
+              'access_revoked',
+              'note_deleted'
+            ]
+          ) ||
+          (
+            incoming().actorRole == 'doctor' &&
+            isApprovedDoctor() &&
+            incoming().action in [
+              'code_lookup',
+              'access_requested',
+              'note_viewed',
+              'voice_played',
+              'note_reviewed',
+              'access_ended',
+              'issue_reported'
+            ] &&
+            (
+              incoming().action in ['code_lookup', 'access_requested'] ||
+              hasActiveDoctorGrant(incoming().requestId) ||
+              (
+                incoming().action == 'access_ended' &&
+                exists(/databases/$(database)/documents/active_doctor_grants/$(incoming().requestId + '_' + request.auth.uid))
+              )
+            )
+          ) ||
+          (
+            incoming().actorRole == 'admin' &&
+            isAdmin() &&
+            incoming().action in ['doctor_approved', 'doctor_rejected', 'doctor_suspended']
+          )
+        );
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Access — CODEWORD Doctor Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4963e230082e85e1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt': '#0022A8',
+        'on-cobalt': '#FFFFFF',
+        'cobalt-deep': '#000F5D',
+        'tangerine': '#FF6B1A',
+        'tangerine-soft': '#FFEDE7',
+        'success': '#0F6B46',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F4E4',
+        'on-success-container': '#052E1D',
+        'warning': '#8F4E00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE1C2',
+        'on-warning-container': '#331900',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'light-primary': '#0022A8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DEE0FF',
+        'light-on-primary-container': '#000F5D',
+        'light-secondary': '#CC4F00',
+        'light-on-secondary': '#060606',
+        'light-secondary-container': '#FFDBCD',
+        'light-on-secondary-container': '#360F00',
+        'light-surface': '#FCFCFF',
+        'light-on-surface': '#191C1F',
+        'light-surface-container-low': '#EFF1F5',
+        'light-surface-container': '#E1E2E6',
+        'light-surface-container-high': '#DEE0FF',
+        'light-on-surface-variant': '#444654',
+        'light-outline': '#757685',
+        'light-outline-variant': '#C5C5D6',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Syne"', 'sans-serif'],
+        'headline': ['"Syne"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'code': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-1.2px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.8px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '31px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'code-lg': ['36px', { lineHeight: '42px', letterSpacing: '2px', fontWeight: '700' }],
+        'code-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'code-md': ['15px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Shared Doctor Portal Shell Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface">
+      <div class="max-w-5xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-tangerine inline-block" aria-hidden="true"></span>
+          <span data-design-text-token="title-md" class="font-display text-title-md text-cobalt">CODEWORD</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container">Doctor Portal</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="hidden sm:flex flex-col items-end">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Dr. Kavitha Rao, MD</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Hyderabad General Clinic · HGC-4092</span>
+          </div>
+          <a href="../doctor-login/DoctorLogin.html" class="px-3.5 py-2 rounded border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Access Request Panel -->
+    <main class="flex-1 max-w-xl w-full mx-auto px-gutter-lg py-section flex flex-col justify-center gap-gutter-lg">
+      <div>
+        <a href="../doctor-retrieve/DoctorRetrieve.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:underline">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          Back to code lookup
+        </a>
+      </div>
+
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="p-gutter-xl rounded-md bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-lg">
+        <header class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">CODEWORD Found</span>
+            <h1 data-design-text-token="code-lg" class="font-code text-code-lg text-cobalt tabular-nums">CW-739-284</h1>
+          </div>
+          <!-- COMPONENT: badge-warning -->
+          <span id="consent-badge" data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+            <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Consent required</span>
+          </span>
+        </header>
+
+        <!-- Zero-Disclosure Privacy Notice -->
+        <div class="p-4 rounded bg-light-surface border border-light-outline-variant flex items-start gap-3">
+          <span class="material-symbols-outlined text-[20px] text-cobalt shrink-0 mt-0.5" aria-hidden="true">lock</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+            Health concerns, symptoms, and audio are locked. Request permission below so the patient can approve sharing from their phone.
+          </p>
+        </div>
+
+        <!-- Minimal Non-Sensitive Metadata -->
+        <dl class="grid grid-cols-2 gap-4 pt-1">
+          <div class="flex flex-col gap-0.5">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Contents</dt>
+            <dd data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Written note + Voice (00:24)</dd>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Code valid for</dt>
+            <dd data-design-text-token="code-md" class="font-code text-code-md text-light-on-surface tabular-nums">29:30</dd>
+          </div>
+        </dl>
+
+        <footer class="flex flex-col gap-3 pt-2">
+          <!-- COMPONENT: button-primary -->
+          <button type="button" id="request-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-cobalt-deep">
+            <span id="request-label" data-design-text-token="label-lg">Request patient permission</span>
+          </button>
+
+          <a id="view-note-link" href="../doctor-note/DoctorNote.html" hidden class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded bg-success text-on-success font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg">Consent approved — Open patient note</span>
+          </a>
+        </footer>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const reqBtn = document.getElementById('request-btn');
+    const reqLabel = document.getElementById('request-label');
+    const badge = document.getElementById('consent-badge');
+    const viewLink = document.getElementById('view-note-link');
+    reqBtn.addEventListener('click', () => {
+      reqBtn.disabled = true;
+      reqBtn.classList.add('opacity-60');
+      reqLabel.textContent = 'Waiting for patient approval...';
+      setTimeout(() => {
+        reqBtn.hidden = true;
+        viewLink.hidden = false;
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span><span>Approved</span>';
+      }, 900);
+    });
+  </script>
+
+
+</body></html>

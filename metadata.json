@@ -1,0 +1,6 @@
+{
+  "name": "CODEWORD",
+  "description": "Say it without saying it. Private, consent-first patient-to-doctor communication.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": []
+}
